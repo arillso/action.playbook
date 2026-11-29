@@ -19,6 +19,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `README.md` "Advanced Configuration" section documenting these inputs with a
   usage example
 
+### Fixed
+
+- 16 `galaxy_*` inputs (e.g. `galaxy_api_key`, `galaxy_api_server_url`,
+  `galaxy_offline`, `galaxy_requirements_file`) were silently ignored when set
+  with `with:`; they are now read from `INPUT_GALAXY_*` like `galaxy_file` and
+  `galaxy_force`
+
 ## [0.5.0] - 2026-03-15
 
 ### Added

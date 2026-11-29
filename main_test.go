@@ -125,6 +125,23 @@ func TestValidateParameters_MissingGalaxyFile(t *testing.T) {
 	}
 }
 
+// galaxy_requirements_file alone must act as the galaxy file: go.ansible only
+// builds galaxy commands from GalaxyFile, so without the fallback it is a no-op.
+func TestRun_GalaxyRequirementsFileFallback(t *testing.T) {
+	tmpDir := t.TempDir()
+	pb := createTempFile(t, tmpDir, "playbook.yml", "---\n- hosts: all\n")
+	inv := createTempFile(t, tmpDir, "inventory.yml", "all:\n  hosts:\n    localhost:\n")
+	missing := filepath.Join(tmpDir, "deps", "req.yml")
+
+	err := runWithArgs(t, []string{
+		"test", "--playbook", pb, "--inventory", inv,
+		"--galaxy-requirements-file", missing,
+	})
+	if err == nil || !strings.Contains(err.Error(), "galaxy file does not exist: "+missing) {
+		t.Fatalf("expected missing galaxy file error for %s, got: %v", missing, err)
+	}
+}
+
 func TestValidateParameters_ValidGalaxyFile(t *testing.T) {
 	tmpDir := t.TempDir()
 	pbPath := createTempFile(t, tmpDir, "playbook.yml", "---\n- hosts: all\n")
@@ -1331,5 +1348,58 @@ func TestRun_KnownHostsWritten(t *testing.T) {
 	}
 	if !strings.Contains(string(data), "example.com") {
 		t.Errorf("known_hosts missing the supplied entry, got:\n%s", string(data))
+	}
+}
+
+// TestActionInputsWired ensures every input declared in action.yml reaches the
+// binary: the Docker runtime exposes `with:` values as INPUT_<NAME>, so each
+// input needs a flag listing that env var in its Sources. A missing entry makes
+// the input a silent no-op.
+func TestActionInputsWired(t *testing.T) {
+	data, err := os.ReadFile("action.yml")
+	if err != nil {
+		t.Fatalf("read action.yml: %v", err)
+	}
+
+	envVars := map[string]bool{}
+	for _, f := range appFlags {
+		if df, ok := f.(cli.DocGenerationFlag); ok {
+			for _, k := range df.GetEnvVars() {
+				envVars[k] = true
+			}
+		}
+	}
+
+	// ponytail: line scan of the top-level inputs: block instead of a YAML dependency.
+	inInputs, inputs, indent := false, 0, -1
+	for _, raw := range strings.Split(string(data), "\n") {
+		line := strings.TrimRight(strings.SplitN(raw, "#", 2)[0], " \t")
+		if line == "" {
+			continue
+		}
+		if line[0] != ' ' {
+			inInputs = line == "inputs:"
+			continue
+		}
+		name, ok := strings.CutSuffix(line, ":")
+		if !inInputs || !ok {
+			continue
+		}
+		// The first key under inputs: sets the indent of input names.
+		lead := len(name) - len(strings.TrimLeft(name, " "))
+		if indent < 0 {
+			indent = lead
+		}
+		if lead != indent {
+			continue
+		}
+		inputs++
+		env := "INPUT_" + strings.ToUpper(strings.TrimSpace(name))
+		if !envVars[env] {
+			t.Errorf("action.yml input %q is not read by any flag (missing %s in Sources)", strings.TrimSpace(name), env)
+		}
+	}
+	if inputs == 0 {
+		t.Fatal("no inputs found in action.yml")
 	}
 }
