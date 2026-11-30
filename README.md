@@ -168,7 +168,7 @@ Sets the verbosity level, ranging from 0 (minimal output) to 4 (maximum verbosit
 
 Specifies the SSH private key content for connections. The key will be written to a temporary file by the action. This should be stored in a Secret on Github.
 
-**Starting with v1.2.0:** The action automatically normalizes SSH keys (converts CRLF to LF, adds trailing newlines, validates format).
+**Starting with v0.3.0** (via `go.ansible` v1.2.0), the action automatically normalizes SSH keys (converts CRLF to LF, adds trailing newlines, validates format).
 
 **Note:** For bastion host or ProxyCommand issues on older versions, see the
 [SSH Authentication](#ssh-authentication) section for workarounds.
@@ -296,7 +296,7 @@ them as action inputs via `with:` or as environment variables via `env:`.
 
 ```yaml
 - name: Deploy with advanced Ansible tuning
-  uses: arillso/action.playbook@master
+  uses: arillso/action.playbook@main
   with:
     playbook: deploy.yml
     inventory: ansible_hosts.yml
@@ -325,7 +325,7 @@ them as action inputs via `with:` or as environment variables via `env:`.
 
 ## SSH Authentication
 
-> **✨ New in v1.2.0+**
+> **✨ New in v0.3.0+** (via `go.ansible` v1.2.0)
 >
 > SSH private keys are automatically normalized:
 >
@@ -337,7 +337,7 @@ them as action inputs via `with:` or as environment variables via `env:`.
 
 ```yaml
 - name: Deploy with Ansible
-  uses: arillso/action.playbook@1.2.0
+  uses: arillso/action.playbook@0.5.0
   with:
     playbook: deploy.yml
     inventory: ansible_hosts.yml
@@ -356,11 +356,11 @@ them as action inputs via `with:` or as environment variables via `env:`.
 4. Value: Paste your entire private key (including `-----BEGIN/END-----` headers)
 5. Click **"Add secret"**
 
-Your key must have proper PEM headers (`-----BEGIN RSA PRIVATE KEY-----` or similar). Line endings and trailing newlines are automatically fixed in v1.2.0+.
+Your key must have proper PEM headers (`-----BEGIN RSA PRIVATE KEY-----` or similar). Line endings and trailing newlines are automatically fixed in v0.3.0+.
 
 ### Troubleshooting
 
-**For versions < 1.2.0** or edge cases, use `extra_vars` to pass the key file path:
+**For versions < 0.3.0** or edge cases, use `extra_vars` to pass the key file path:
 
 ```yaml
 - name: Setup SSH Key
@@ -369,7 +369,7 @@ Your key must have proper PEM headers (`-----BEGIN RSA PRIVATE KEY-----` or simi
     chmod 600 /tmp/ssh_key
 
 - name: Deploy
-  uses: arillso/action.playbook@master
+  uses: arillso/action.playbook@main
   with:
     playbook: deploy.yml
     inventory: ansible_hosts.yml
@@ -382,7 +382,7 @@ For verbose SSH debugging, set `verbose: 4` in the action inputs.
 
 ```yaml
 - name: Play Ansible Playbook
-  uses: arillso/action.playbook@master
+  uses: arillso/action.playbook@main
   with:
     playbook: tests/playbook.yml
     inventory: tests/hosts.yml
