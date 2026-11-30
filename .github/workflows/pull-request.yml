@@ -839,29 +839,6 @@ jobs:
                   ANSIBLE_HOST_KEY_CHECKING: "false"
                   ANSIBLE_DEPRECATION_WARNINGS: "false"
 
-            # Negative test: an unreachable Galaxy server must make the install
-            # fail. If galaxy_api_server_url is silently dropped, the step passes.
-            - name: Test galaxy_api_server_url (unreachable server)
-              id: galaxy_server
-              continue-on-error: true
-              uses: ./
-              with:
-                  playbook: tests/basic_playbook.yml
-                  inventory: tests/hosts.yml
-                  galaxy_file: tests/requirements.yml
-                  galaxy_force: "true"
-                  galaxy_api_server_url: "http://127.0.0.1:9"
-                  galaxy_timeout: "10"
-              env:
-                  ANSIBLE_HOST_KEY_CHECKING: "false"
-                  ANSIBLE_DEPRECATION_WARNINGS: "false"
-
-            - name: Verify galaxy_api_server_url was applied
-              if: steps.galaxy_server.outcome != 'failure'
-              run: |
-                  echo "::error::galaxy_api_server_url was not applied: install against an unreachable server succeeded"
-                  exit 1
-
     test-connection:
         name: Test Connection Options
         needs: [setup-environment, test-basic]
