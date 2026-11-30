@@ -52,82 +52,82 @@ var appFlags = []cli.Flag{
 	&cli.StringFlag{
 		Name:    "galaxy-api-key",
 		Usage:   "API key for authenticating with Ansible Galaxy",
-		Sources: cli.EnvVars("ANSIBLE_GALAXY_API_KEY"),
+		Sources: cli.EnvVars("ANSIBLE_GALAXY_API_KEY", "INPUT_GALAXY_API_KEY"),
 	},
 	&cli.StringFlag{
 		Name:    "galaxy-api-server-url",
 		Usage:   "URL of the Ansible Galaxy API server",
-		Sources: cli.EnvVars("ANSIBLE_GALAXY_API_SERVER_URL"),
+		Sources: cli.EnvVars("ANSIBLE_GALAXY_API_SERVER_URL", "INPUT_GALAXY_API_SERVER_URL"),
 	},
 	&cli.StringFlag{
 		Name:    "galaxy-collections-path",
 		Usage:   "Path to the directory where Galaxy collections are stored",
-		Sources: cli.EnvVars("ANSIBLE_GALAXY_COLLECTIONS_PATH"),
+		Sources: cli.EnvVars("ANSIBLE_GALAXY_COLLECTIONS_PATH", "INPUT_GALAXY_COLLECTIONS_PATH"),
 	},
 	&cli.BoolFlag{
 		Name:    "galaxy-disable-gpg-verify",
 		Usage:   "Disable GPG signature verification for Galaxy operations",
-		Sources: cli.EnvVars("ANSIBLE_GALAXY_DISABLE_GPG_VERIFY"),
+		Sources: cli.EnvVars("ANSIBLE_GALAXY_DISABLE_GPG_VERIFY", "INPUT_GALAXY_DISABLE_GPG_VERIFY"),
 	},
 	&cli.BoolFlag{
 		Name:    "galaxy-force-with-deps",
 		Usage:   "Force installation of collections including their dependencies",
-		Sources: cli.EnvVars("ANSIBLE_GALAXY_FORCE_WITH_DEPS"),
+		Sources: cli.EnvVars("ANSIBLE_GALAXY_FORCE_WITH_DEPS", "INPUT_GALAXY_FORCE_WITH_DEPS"),
 	},
 	&cli.BoolFlag{
 		Name:    "galaxy-ignore-certs",
 		Usage:   "Ignore SSL certificate validation for Galaxy requests",
-		Sources: cli.EnvVars("ANSIBLE_GALAXY_IGNORE_CERTS"),
+		Sources: cli.EnvVars("ANSIBLE_GALAXY_IGNORE_CERTS", "INPUT_GALAXY_IGNORE_CERTS"),
 	},
 	&cli.StringSliceFlag{
 		Name:    "galaxy-ignore-signature-status-codes",
 		Usage:   "Comma-separated list of HTTP status codes to ignore during signature validation",
-		Sources: cli.EnvVars("ANSIBLE_GALAXY_IGNORE_SIGNATURE_STATUS_CODES"),
+		Sources: cli.EnvVars("ANSIBLE_GALAXY_IGNORE_SIGNATURE_STATUS_CODES", "INPUT_GALAXY_IGNORE_SIGNATURE_STATUS_CODES"),
 	},
 	&cli.StringFlag{
 		Name:    "galaxy-keyring",
 		Usage:   "Path to the GPG keyring file for Galaxy",
-		Sources: cli.EnvVars("ANSIBLE_GALAXY_KEYRING"),
+		Sources: cli.EnvVars("ANSIBLE_GALAXY_KEYRING", "INPUT_GALAXY_KEYRING"),
 	},
 	&cli.BoolFlag{
 		Name:    "galaxy-offline",
 		Usage:   "Enable offline mode to prevent requests to Ansible Galaxy",
-		Sources: cli.EnvVars("ANSIBLE_GALAXY_OFFLINE"),
+		Sources: cli.EnvVars("ANSIBLE_GALAXY_OFFLINE", "INPUT_GALAXY_OFFLINE"),
 	},
 	&cli.BoolFlag{
 		Name:    "galaxy-pre",
 		Usage:   "Allow installation of pre-release versions from Galaxy",
-		Sources: cli.EnvVars("ANSIBLE_GALAXY_PRE"),
+		Sources: cli.EnvVars("ANSIBLE_GALAXY_PRE", "INPUT_GALAXY_PRE"),
 	},
 	&cli.IntFlag{
 		Name:    "galaxy-required-valid-signature-count",
 		Usage:   "Required number of valid GPG signatures for Galaxy content",
-		Sources: cli.EnvVars("ANSIBLE_GALAXY_REQUIRED_VALID_SIGNATURE_COUNT"),
+		Sources: cli.EnvVars("ANSIBLE_GALAXY_REQUIRED_VALID_SIGNATURE_COUNT", "INPUT_GALAXY_REQUIRED_VALID_SIGNATURE_COUNT"),
 	},
 	&cli.StringFlag{
 		Name:    "galaxy-requirements-file",
 		Usage:   "Path to the Ansible Galaxy requirements file",
-		Sources: cli.EnvVars("ANSIBLE_GALAXY_REQUIREMENTS_FILE"),
+		Sources: cli.EnvVars("ANSIBLE_GALAXY_REQUIREMENTS_FILE", "INPUT_GALAXY_REQUIREMENTS_FILE"),
 	},
 	&cli.StringFlag{
 		Name:    "galaxy-signature",
 		Usage:   "Specific GPG signature to verify for Galaxy content",
-		Sources: cli.EnvVars("ANSIBLE_GALAXY_SIGNATURE"),
+		Sources: cli.EnvVars("ANSIBLE_GALAXY_SIGNATURE", "INPUT_GALAXY_SIGNATURE"),
 	},
 	&cli.IntFlag{
 		Name:    "galaxy-timeout",
 		Usage:   "Timeout (in seconds) for Galaxy operations",
-		Sources: cli.EnvVars("ANSIBLE_GALAXY_TIMEOUT"),
+		Sources: cli.EnvVars("ANSIBLE_GALAXY_TIMEOUT", "INPUT_GALAXY_TIMEOUT"),
 	},
 	&cli.BoolFlag{
 		Name:    "galaxy-upgrade",
 		Usage:   "Automatically upgrade Galaxy collections to the latest version",
-		Sources: cli.EnvVars("ANSIBLE_GALAXY_UPGRADE"),
+		Sources: cli.EnvVars("ANSIBLE_GALAXY_UPGRADE", "INPUT_GALAXY_UPGRADE"),
 	},
 	&cli.BoolFlag{
 		Name:    "galaxy-no-deps",
 		Usage:   "Disable automatic dependency resolution for Galaxy",
-		Sources: cli.EnvVars("ANSIBLE_GALAXY_NO_DEPS"),
+		Sources: cli.EnvVars("ANSIBLE_GALAXY_NO_DEPS", "INPUT_GALAXY_NO_DEPS"),
 	},
 	// Inventory and playbook options
 	&cli.StringSliceFlag{
@@ -966,8 +966,13 @@ func run(ctx context.Context, c *cli.Command) (execErr error) {
 	extraVars := normalizeSlice(c.StringSlice("extra-vars"))
 	modulePath := normalizeSlice(c.StringSlice("module-path"))
 
-	// Auto-detect Galaxy file if not explicitly provided.
+	// go.ansible only builds galaxy commands when GalaxyFile is set, so a
+	// requirements file given on its own doubles as the galaxy file.
+	// Auto-detect Galaxy file if neither is provided.
 	galaxyFile := c.String("galaxy-file")
+	if galaxyFile == "" {
+		galaxyFile = c.String("galaxy-requirements-file")
+	}
 	if galaxyFile == "" {
 		galaxyFile = detectGalaxyFile(".")
 	}
@@ -1056,7 +1061,7 @@ func run(ctx context.Context, c *cli.Command) (execErr error) {
 			GalaxyDisableGPGVerify:            c.Bool("galaxy-disable-gpg-verify"),
 			GalaxyForceWithDeps:               c.Bool("galaxy-force-with-deps"),
 			GalaxyIgnoreCerts:                 c.Bool("galaxy-ignore-certs"),
-			GalaxyIgnoreSignatureStatusCodes:  c.StringSlice("galaxy-ignore-signature-status-codes"),
+			GalaxyIgnoreSignatureStatusCodes:  normalizeSlice(c.StringSlice("galaxy-ignore-signature-status-codes")),
 			GalaxyKeyring:                     c.String("galaxy-keyring"),
 			GalaxyOffline:                     c.Bool("galaxy-offline"),
 			GalaxyPre:                         c.Bool("galaxy-pre"),
