@@ -33,7 +33,7 @@ RUN go build -ldflags="-s -w" -o main .
 # -------------------------
 # Stage 2: Production Stage (Alpine Linux)
 # -------------------------
-FROM arillso/ansible:2.22.0@sha256:223148b4d5411343979f7fa62a368961d705ad6d1e6d6204a2d9815122214bc8
+FROM arillso/ansible:2.22.0@sha256:9e43c85910d84112536aac9b9b884c15c8de9d43be1b35503950ff01d1ade527
 # Use an Ansible-based Alpine Linux image as the base for the production stage.
 
 # Switch to root user to execute system-level modifications.
