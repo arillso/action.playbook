@@ -1,6 +1,6 @@
 module github.com/arillso/action.playbook
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/arillso/go.ansible/v2 v2.0.0
