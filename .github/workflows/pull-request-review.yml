@@ -1,0 +1,28 @@
+---
+name: Pull Request Review
+
+# Kept apart from pull-request.yml on purpose: claude-code-action only runs
+# when the triggering workflow file matches the one on the default branch, so
+# a PR that edits the trigger file gets no review. Isolating the review here
+# keeps edits to pull-request.yml reviewable; only edits to this file skip.
+# The review is not part of a required status check; its approval is the gate.
+
+on:
+    pull_request:
+        branches: [main]
+        types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+    contents: read
+
+jobs:
+    review:
+        name: Code Review
+        permissions:
+            contents: read
+            pull-requests: write
+            issues: read
+            id-token: write
+        uses: arillso/.github/.github/workflows/ai-claude-review.yml@2026-12-13
+        secrets:
+            CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
