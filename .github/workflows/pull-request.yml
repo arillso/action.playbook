@@ -38,11 +38,6 @@ jobs:
     security-deps:
         uses: arillso/.github/.github/workflows/security-deps.yml@2026-12-05
 
-    claude-review:
-        uses: arillso/.github/.github/workflows/ai-claude-review.yml@2026-12-05
-        secrets:
-            CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-
     setup-environment:
         name: Setup Environment
         runs-on: ubuntu-latest
@@ -968,8 +963,9 @@ jobs:
                   exit 1
 
     # Single required check: runs the secret scan itself and fails when a job in
-    # `needs` failed or was cancelled. Every job except the Claude review belongs
-    # in `needs`. `always()` on the steps too, or a cancelled run reports green.
+    # `needs` failed or was cancelled. Every job in this workflow belongs in
+    # `needs`; the Claude review runs in pull-request-review.yml. `always()` on
+    # the steps too, or a cancelled run reports green.
     all-checks:
         name: All Checks Passed
         if: always()
