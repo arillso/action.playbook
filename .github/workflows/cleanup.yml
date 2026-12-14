@@ -12,6 +12,6 @@ permissions:
 
 jobs:
     cleanup:
-        uses: arillso/.github/.github/workflows/cleanup-container-registry.yml@2026-12-05
+        uses: arillso/.github/.github/workflows/cleanup-container-registry.yml@2026-12-13
         with:
             image_names: ansible
