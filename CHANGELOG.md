@@ -25,6 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `galaxy_offline`, `galaxy_requirements_file`) were silently ignored when set
   with `with:`; they are now read from `INPUT_GALAXY_*` like `galaxy_file` and
   `galaxy_force`
+- Errors from the action (invalid private key, failed playbook) are handled by
+  the action again instead of urfave/cli v3.15 exiting the process early
 
 ## [0.5.0] - 2026-03-15
 
