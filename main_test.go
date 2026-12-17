@@ -17,10 +17,18 @@ import (
 
 // newTestCommand creates a CLI command reusing appFlags from main.go for testing.
 func newTestCommand(action cli.ActionFunc) *cli.Command {
-	return &cli.Command{
-		Name:   "test",
-		Flags:  appFlags,
-		Action: action,
+	return newCommand(action)
+}
+
+// TestNewCommand_ReturnsExitCoderError verifies that an ExitCoder error from the
+// action is returned to the caller instead of urfave/cli exiting the process.
+func TestNewCommand_ReturnsExitCoderError(t *testing.T) {
+	cmd := newCommand(func(ctx context.Context, c *cli.Command) error {
+		return cli.Exit("boom", 3)
+	})
+	err := cmd.Run(context.Background(), []string{"test", "--playbook", "pb.yml", "--inventory", "inv.yml"})
+	if err == nil || err.Error() != "boom" {
+		t.Fatalf("expected error %q, got %v", "boom", err)
 	}
 }
 

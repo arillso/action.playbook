@@ -465,15 +465,7 @@ func main() {
 		}
 	}
 
-	cmd := &cli.Command{
-		Name:  "Ansible Playbook Wrapper",
-		Usage: "Execute Ansible Playbooks",
-		Authors: []any{
-			"arillso <hello@arillso.io>",
-		},
-		Flags:  appFlags,
-		Action: run,
-	}
+	cmd := newCommand(run)
 
 	if err := cmd.Run(context.Background(), os.Args); err != nil {
 		var ansibleErr *ansible.AnsibleError
@@ -484,6 +476,23 @@ func main() {
 			os.Exit(ansibleErr.ExitCode)
 		}
 		log.Fatalf("Error: %v", err)
+	}
+}
+
+// newCommand builds the CLI command with the given action.
+func newCommand(action cli.ActionFunc) *cli.Command {
+	return &cli.Command{
+		Name:  "Ansible Playbook Wrapper",
+		Usage: "Execute Ansible Playbooks",
+		Authors: []any{
+			"arillso <hello@arillso.io>",
+		},
+		Flags:  appFlags,
+		Action: action,
+		// No-op handler: since v3.15, urfave/cli matches wrapped ExitCoder errors
+		// (such as *exec.ExitError) and calls os.Exit itself. Returning the error
+		// keeps exit handling in main().
+		ExitErrHandler: func(context.Context, *cli.Command, error) {},
 	}
 }
 
