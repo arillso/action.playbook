@@ -28,15 +28,15 @@ env:
 
 jobs:
     ci:
-        uses: arillso/.github/.github/workflows/ci-go.yml@2026-12-21
+        uses: arillso/.github/.github/workflows/ci-go.yml@2026-12-29
 
     lint:
-        uses: arillso/.github/.github/workflows/ci-lint.yml@2026-12-21
+        uses: arillso/.github/.github/workflows/ci-lint.yml@2026-12-29
         with:
             enable_shellcheck: true
 
     security-deps:
-        uses: arillso/.github/.github/workflows/security-deps.yml@2026-12-21
+        uses: arillso/.github/.github/workflows/security-deps.yml@2026-12-29
 
     setup-environment:
         name: Setup Environment
@@ -1005,10 +1005,10 @@ jobs:
 
             - name: Secret scan
               if: always()
-              uses: arillso/.github/actions/secret-scan@2026-12-21
+              uses: arillso/.github/actions/secret-scan@2026-12-29
 
             - name: Evaluate needs
               if: always()
-              uses: arillso/.github/actions/needs-gate@2026-12-21
+              uses: arillso/.github/actions/needs-gate@2026-12-29
               with:
                   needs: ${{ toJSON(needs) }}
